@@ -1,7 +1,7 @@
 {
-  "name": "Portal Aplikasi",
-  "short_name": "Portal App",
-  "description": "Aplikasi Web Terintegrasi",
+  "name": "Undian Tempat Pertemuan Warga BP2",
+  "short_name": "Undian BP2",
+  "description": "Aplikasi Undian Tuan Rumah Pertemuan Warga Perumahan Bukit Permai 2",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
