@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Portal Aplikasi</title>
+  <title>Undian Tempat Pertemuan Warga BP2</title>
 
   <!-- PWA Manifest & Theme -->
   <link rel="manifest" href="manifest.json">
@@ -13,7 +13,7 @@
   <!-- Dukungan iOS Safari PWA -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Portal App">
+  <meta name="apple-mobile-web-app-title" content="Undian BP2">
   <link rel="apple-touch-icon" href="icon-192.png">
 
   <style>
@@ -37,11 +37,12 @@
     header {
       background-color: #263238;
       color: #ffffff;
-      height: 52px;
-      padding: 0 16px;
+      height: 54px;
+      padding: 0 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
       z-index: 20;
       flex-shrink: 0;
@@ -50,16 +51,22 @@
     .header-title {
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-size: 16px;
+      gap: 8px;
+      font-size: 14px;
       font-weight: 600;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.2px;
+      line-height: 1.25;
+    }
+
+    .header-title svg {
+      flex-shrink: 0;
     }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     .btn-action {
@@ -67,14 +74,15 @@
       background-color: rgba(255, 255, 255, 0.12);
       color: #ffffff;
       border: 1px solid rgba(255, 255, 255, 0.25);
-      padding: 6px 12px;
+      padding: 6px 10px;
       border-radius: 6px;
-      font-size: 13px;
+      font-size: 12px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       transition: background 0.2s;
+      white-space: nowrap;
     }
 
     .btn-action:hover {
@@ -115,6 +123,8 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      padding: 24px;
+      text-align: center;
       z-index: 15;
       transition: opacity 0.4s ease, visibility 0.4s ease;
     }
@@ -138,10 +148,17 @@
       to { transform: rotate(360deg); }
     }
 
+    .loader-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
     .loader-text {
-      font-size: 14px;
+      font-size: 13px;
       color: #cfd8dc;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.3px;
     }
 
     /* Banner Panduan iOS */
@@ -184,7 +201,7 @@
       background-color: #263238;
       color: #b0bec5;
       height: 32px;
-      padding: 0 16px;
+      padding: 0 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -200,12 +217,10 @@
     <div class="header-title">
       <!-- Ikon Monokrom Minimalis -->
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="3" y="3" width="7" height="7"></rect>
-        <rect x="14" y="3" width="7" height="7"></rect>
-        <rect x="14" y="14" width="7" height="7"></rect>
-        <rect x="3" y="14" width="7" height="7"></rect>
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+        <polyline points="9 22 9 12 15 12 15 22"></polyline>
       </svg>
-      <span>Portal Aplikasi</span>
+      <span>Undian Tempat Pertemuan Warga BP2</span>
     </div>
 
     <div class="header-actions">
@@ -215,7 +230,7 @@
           <polyline points="7 10 12 15 17 10"></polyline>
           <line x1="12" y1="15" x2="12" y2="3"></line>
         </svg>
-        Install App
+        Install
       </button>
       <button class="btn-action" onclick="reloadApp()" title="Muat Ulang">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -230,7 +245,8 @@
   <main>
     <div id="loader">
       <div class="spinner"></div>
-      <div class="loader-text">Memuat sistem...</div>
+      <div class="loader-title">Undian Tempat Pertemuan Warga BP2</div>
+      <div class="loader-text">Memuat data undian...</div>
     </div>
 
     <iframe 
@@ -244,14 +260,14 @@
   <!-- Notifikasi Install khusus pengguna iPhone/iPad -->
   <div id="iosPrompt">
     <div class="ios-prompt-header">
-      <span>Pasang Aplikasi di iOS</span>
+      <span>Pasang Aplikasi Undian BP2</span>
       <button class="close-ios" onclick="document.getElementById('iosPrompt').style.display='none'">&times;</button>
     </div>
     Ketuk ikon <strong>Bagikan (Share)</strong> di bilah bawah Safari, lalu pilih <strong>"Tambah ke Layar Utama" (Add to Home Screen)</strong>.
   </div>
 
   <footer>
-    <span>Web App Wrapper</span>
+    <span>Perumahan Bukit Permai 2</span>
     <span id="statusText">Online</span>
   </footer>
 
@@ -264,7 +280,6 @@
       loader.classList.add('hidden');
     }
 
-    // Fallback hilangkan loader maksimal 6 detik jika iframe lambat merespons event onload
     setTimeout(hideLoader, 6000);
 
     function reloadApp() {
@@ -298,7 +313,7 @@
       deferredPrompt = null;
     });
 
-    // Deteksi iOS Safari untuk menampilkan panduan instalasi
+    // Deteksi iOS Safari
     const isIos = /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
     const isInStandaloneMode = ('standalone' in window.navigator) && (window.navigator.standalone);
     if (isIos && !isInStandaloneMode) {
