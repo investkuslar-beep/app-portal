@@ -1,10 +1,8 @@
-const CACHE_NAME = 'undian-bp2-pwa-v1';
+const CACHE_NAME = 'undian-bp2-pwa-v2';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
-  './manifest.json',
-  './icon-192.png',
-  './icon-512.png'
+  './manifest.json'
 ];
 
 self.addEventListener('install', (event) => {
