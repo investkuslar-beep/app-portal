@@ -5,88 +5,33 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Undian Tempat Pertemuan Warga BP2</title>
 
-  <!-- PWA Manifest & Theme -->
-  <link rel="manifest" href="./manifest.json">
+  <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#263238">
   <meta name="mobile-web-app-capable" content="yes">
-
-  <!-- Dukungan iOS Safari PWA -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Undian BP2">
-  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
 
   <style>
     * {
-      box-sizing: border-box;
       margin: 0;
       padding: 0;
+      box-sizing: border-box;
     }
 
     html, body {
-      height: 100%;
       width: 100%;
+      height: 100%;
       overflow: hidden;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: #f4f6f8;
-      display: flex;
-      flex-direction: column;
-    }
-
-    /* Header Dark Slate */
-    header {
       background-color: #263238;
-      color: #ffffff;
-      height: 54px;
-      padding: 0 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-      z-index: 20;
-      flex-shrink: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    .header-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 14px;
-      font-weight: 600;
-      letter-spacing: 0.2px;
-      line-height: 1.25;
-    }
-
-    .header-title svg {
-      flex-shrink: 0;
-    }
-
-    .btn-action {
-      font-family: Cambria, Georgia, serif;
-      background-color: rgba(255, 255, 255, 0.12);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      padding: 6px 10px;
-      border-radius: 6px;
-      font-size: 12px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      white-space: nowrap;
-    }
-
-    /* Container Utama & Iframe */
-    main {
-      position: relative;
-      flex: 1;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-    }
-
+    /* Fullscreen Iframe */
     iframe {
+      position: fixed;
+      inset: 0;
       width: 100%;
       height: 100%;
       border: none;
@@ -94,8 +39,8 @@
     }
 
     /* Loading Screen */
-    #loader {
-      position: absolute;
+    #loadingScreen {
+      position: fixed;
       inset: 0;
       background-color: #263238;
       color: #ffffff;
@@ -103,266 +48,232 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px;
-      text-align: center;
-      z-index: 15;
-      transition: opacity 0.4s ease, visibility 0.4s ease;
+      z-index: 999;
+      transition: opacity 0.4s ease;
     }
 
-    #loader.hidden {
+    #loadingScreen.fade-out {
       opacity: 0;
-      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loader-icon {
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      margin-bottom: 16px;
+      object-fit: cover;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
     }
 
     .spinner {
-      width: 40px;
-      height: 40px;
+      width: 28px;
+      height: 28px;
       border: 3px solid rgba(255, 255, 255, 0.2);
       border-top-color: #ffffff;
       border-radius: 50%;
-      animation: spin 0.9s linear infinite;
-      margin-bottom: 14px;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 12px;
     }
 
     @keyframes spin {
       to { transform: rotate(360deg); }
     }
 
-    .loader-title {
-      font-size: 15px;
+    .loading-title {
+      font-size: 16px;
       font-weight: 600;
-      margin-bottom: 4px;
+      letter-spacing: 0.3px;
+      text-align: center;
+      padding: 0 20px;
     }
 
-    .loader-text {
-      font-size: 13px;
-      color: #cfd8dc;
+    .loading-sub {
+      font-size: 12px;
+      color: #b0bec5;
+      margin-top: 4px;
     }
 
-    /* Pop-up Banner Auto-Install Native */
-    #installBanner {
+    /* Banner Auto-Install Mengambang */
+    #pwaInstallPrompt {
       display: none;
       position: fixed;
-      bottom: 42px;
-      left: 12px;
-      right: 12px;
+      bottom: 18px;
+      left: 14px;
+      right: 14px;
+      max-width: 440px;
+      margin: 0 auto;
       background-color: #263238;
       color: #ffffff;
-      padding: 16px;
-      border-radius: 12px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      z-index: 50;
-      animation: slideUp 0.3s ease-out;
+      padding: 14px 16px;
+      border-radius: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      z-index: 1000;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      animation: popUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    @keyframes slideUp {
-      from { transform: translateY(40px); opacity: 0; }
+    @keyframes popUp {
+      from { transform: translateY(100%); opacity: 0; }
       to { transform: translateY(0); opacity: 1; }
     }
 
-    .banner-top {
+    .prompt-left {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
+      gap: 12px;
+      min-width: 0;
     }
 
-    .banner-info {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .banner-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 8px;
-      background-color: rgba(255, 255, 255, 0.12);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .prompt-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
       flex-shrink: 0;
+      background: #37474f;
+      object-fit: cover;
     }
 
-    .banner-title {
+    .prompt-text h4 {
       font-size: 14px;
       font-weight: 700;
-      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .banner-desc {
+    .prompt-text p {
       font-size: 12px;
       color: #cfd8dc;
       margin-top: 2px;
+      line-height: 1.3;
     }
 
-    .close-banner {
-      background: none;
-      border: none;
-      color: #b0bec5;
-      font-size: 22px;
-      line-height: 1;
-      cursor: pointer;
-      padding: 0 4px;
+    .prompt-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
-    .btn-install-now {
+    .btn-install {
       font-family: Cambria, Georgia, serif;
-      width: 100%;
       background-color: #ffffff;
       color: #263238;
       border: none;
-      padding: 10px 14px;
+      padding: 8px 14px;
       border-radius: 8px;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
     }
 
-    /* Footer Dark Slate */
-    footer {
-      background-color: #263238;
-      color: #b0bec5;
-      height: 32px;
-      padding: 0 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 11px;
-      flex-shrink: 0;
-      z-index: 20;
+    .btn-close {
+      background: transparent;
+      border: none;
+      color: #90a4ae;
+      font-size: 20px;
+      padding: 4px 6px;
+      cursor: pointer;
+      line-height: 1;
     }
   </style>
 </head>
 <body>
 
-  <header>
-    <div class="header-title">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-        <polyline points="9 22 9 12 15 12 15 22"></polyline>
-      </svg>
-      <span>Undian Tempat Pertemuan Warga BP2</span>
-    </div>
-
-    <button class="btn-action" onclick="reloadApp()">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <polyline points="23 4 23 10 17 10"></polyline>
-        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
-      </svg>
-      Refresh
-    </button>
-  </header>
-
-  <main>
-    <div id="loader">
-      <div class="spinner"></div>
-      <div class="loader-title">Undian Tempat Pertemuan Warga BP2</div>
-      <div class="loader-text">Memuat data undian...</div>
-    </div>
-
-    <iframe 
-      id="appFrame" 
-      src="https://script.google.com/macros/s/AKfycbxBVzSqijkrRRLxDRIWcrNR5rV5afSHu74qs9HBPuRwHhY1x78n7pqDn4jOZVbQRC7-9A/exec" 
-      allow="geolocation; microphone; camera"
-      onload="hideLoader()">
-    </iframe>
-  </main>
-
-  <!-- Pop-up Auto-Install Native Android -->
-  <div id="installBanner">
-    <div class="banner-top">
-      <div class="banner-info">
-        <div class="banner-icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2">
-            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-            <polyline points="9 22 9 12 15 12 15 22"></polyline>
-          </svg>
-        </div>
-        <div>
-          <div class="banner-title">Install Undian BP2</div>
-          <div class="banner-desc" id="bannerDesc">Pasang aplikasi ke layar utama HP Android Anda.</div>
-        </div>
-      </div>
-      <button class="close-banner" onclick="document.getElementById('installBanner').style.display='none'">&times;</button>
-    </div>
-
-    <button id="installBtn" class="btn-install-now">
-      Install Sekarang
-    </button>
+  <!-- Loading Screen -->
+  <div id="loadingScreen">
+    <img src="icon-192.png" alt="Logo" class="loader-icon" onerror="this.style.display='none'">
+    <div class="spinner"></div>
+    <div class="loading-title">Undian Tempat Pertemuan Warga BP2</div>
+    <div class="loading-sub">Memuat aplikasi...</div>
   </div>
 
-  <footer>
-    <span>Perumahan Bukit Permai 2</span>
-    <span id="statusText">Online</span>
-  </footer>
+  <!-- Aplikasi Utama -->
+  <iframe 
+    id="mainFrame"
+    src="https://script.google.com/macros/s/AKfycbxBVzSqijkrRRLxDRIWcrNR5rV5afSHu74qs9HBPuRwHhY1x78n7pqDn4jOZVbQRC7-9A/exec"
+    allow="geolocation; microphone; camera"
+    onload="closeLoader()">
+  </iframe>
+
+  <!-- Pop-up Auto-Install -->
+  <div id="pwaInstallPrompt">
+    <div class="prompt-left">
+      <img src="icon-192.png" alt="Icon" class="prompt-logo" onerror="this.style.display='none'">
+      <div class="prompt-text">
+        <h4>Undian BP2</h4>
+        <p id="promptDesc">Install aplikasi di HP Anda</p>
+      </div>
+    </div>
+    <div class="prompt-actions">
+      <button id="btnInstallApp" class="btn-install">Install</button>
+      <button id="btnClosePrompt" class="btn-close">&times;</button>
+    </div>
+  </div>
 
   <script>
-    const frame = document.getElementById('appFrame');
-    const loader = document.getElementById('loader');
-    const installBanner = document.getElementById('installBanner');
-    const installBtn = document.getElementById('installBtn');
-    const bannerDesc = document.getElementById('bannerDesc');
-
-    function hideLoader() {
-      loader.classList.add('hidden');
+    // Hilangkan loading screen saat iframe selesai dimuat
+    function closeLoader() {
+      const loader = document.getElementById('loadingScreen');
+      if (loader) loader.classList.add('fade-out');
     }
-    setTimeout(hideLoader, 6000);
+    setTimeout(closeLoader, 5000);
 
-    function reloadApp() {
-      loader.classList.remove('hidden');
-      frame.src = frame.src;
-    }
-
-    // 1. Registrasi Service Worker
+    // Registrasi Service Worker
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js');
+        navigator.serviceWorker.register('sw.js')
+          .then(reg => console.log('SW aktif:', reg.scope))
+          .catch(err => console.log('SW gagal:', err));
       });
     }
 
-    // 2. Tangkap Sinyal Instalasi Native Android Chrome
-    let deferredPrompt = null;
+    // Auto-Install Handler Android Chrome
+    let deferredPrompt;
+    const installPromptEl = document.getElementById('pwaInstallPrompt');
+    const btnInstall = document.getElementById('btnInstallApp');
+    const btnClose = document.getElementById('btnClosePrompt');
+    const promptDesc = document.getElementById('promptDesc');
 
     window.addEventListener('beforeinstallprompt', (e) => {
-      // Cegah mini-infobar bawaan Chrome dan tampilkan Pop-up kustom kita
       e.preventDefault();
       deferredPrompt = e;
-      installBanner.style.display = 'block';
+      installPromptEl.style.display = 'flex';
     });
 
-    // 3. Klik Tombol -> Langsung Muncul Dialog Install Android (Bikin Ikon Otomatis)
-    installBtn.addEventListener('click', async () => {
+    btnInstall.addEventListener('click', async () => {
       if (!deferredPrompt) return;
       deferredPrompt.prompt();
       const { outcome } = await deferredPrompt.userChoice;
       if (outcome === 'accepted') {
-        installBanner.style.display = 'none';
+        installPromptEl.style.display = 'none';
       }
       deferredPrompt = null;
     });
 
-    // Sembunyikan pop-up setelah aplikasi berhasil terinstal
+    btnClose.addEventListener('click', () => {
+      installPromptEl.style.display = 'none';
+    });
+
     window.addEventListener('appinstalled', () => {
-      installBanner.style.display = 'none';
+      installPromptEl.style.display = 'none';
       deferredPrompt = null;
     });
 
-    // 4. Khusus iPhone/iPad Safari (karena iOS tidak mendukung auto-install)
-    const isIos = /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
+    // Panduan khusus iPhone/iPad (Safari)
+    const isIos = /iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase());
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
     if (isIos && !isStandalone) {
       setTimeout(() => {
-        installBtn.style.display = 'none';
-        bannerDesc.innerHTML = 'Ketuk ikon <strong>Bagikan (Share)</strong> di bawah Safari &rarr; pilih <strong>Tambah ke Layar Utama</strong>.';
-        installBanner.style.display = 'block';
-      }, 2500);
+        btnInstall.style.display = 'none';
+        promptDesc.innerHTML = 'Ketuk <strong>Share</strong> &rarr; <strong>Tambah ke Layar Utama</strong>';
+        installPromptEl.style.display = 'flex';
+      }, 2000);
     }
-
-    window.addEventListener('online', () => document.getElementById('statusText').textContent = 'Online');
-    window.addEventListener('offline', () => document.getElementById('statusText').textContent = 'Offline');
   </script>
 </body>
 </html>
