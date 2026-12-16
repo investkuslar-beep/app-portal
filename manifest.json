@@ -2,18 +2,24 @@
   "name": "Undian Tempat Pertemuan Warga BP2",
   "short_name": "Undian BP2",
   "description": "Aplikasi Undian Tuan Rumah Pertemuan Warga Perumahan Bukit Permai 2",
-  "start_url": ".",
-  "scope": ".",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#263238",
   "theme_color": "#263238",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%23263238'/%3E%3Cpath d='M256 112L112 224v176h96V288h96v112h96V224L256 112z' fill='%23ffffff'/%3E%3C/svg%3E",
-      "sizes": "192x192 512x512",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
