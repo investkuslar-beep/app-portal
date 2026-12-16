@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Portal Aplikasi</title>
+
+  <!-- PWA Manifest & Theme -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#263238">
+  <meta name="mobile-web-app-capable" content="yes">
+
+  <!-- Dukungan iOS Safari PWA -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Portal App">
+  <link rel="apple-touch-icon" href="icon-192.png">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #f4f6f8;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header Dark Slate */
+    header {
+      background-color: #263238;
+      color: #ffffff;
+      height: 52px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .header-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-action {
+      font-family: Cambria, Georgia, serif;
+      background-color: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s;
+    }
+
+    .btn-action:hover {
+      background-color: rgba(255, 255, 255, 0.22);
+    }
+
+    #installBtn {
+      display: none;
+      background-color: #ffffff;
+      color: #263238;
+      font-weight: bold;
+      border: none;
+    }
+
+    /* Container Utama & Iframe */
+    main {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    /* Loading Screen */
+    #loader {
+      position: absolute;
+      inset: 0;
+      background-color: #263238;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 15;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+
+    #loader.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid rgba(255, 255, 255, 0.2);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+      margin-bottom: 14px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loader-text {
+      font-size: 14px;
+      color: #cfd8dc;
+      letter-spacing: 0.5px;
+    }
+
+    /* Banner Panduan iOS */
+    #iosPrompt {
+      display: none;
+      position: fixed;
+      bottom: 44px;
+      left: 12px;
+      right: 12px;
+      background-color: #263238;
+      color: #ffffff;
+      padding: 14px 16px;
+      border-radius: 10px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      z-index: 30;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .ios-prompt-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .close-ios {
+      background: none;
+      border: none;
+      color: #b0bec5;
+      font-size: 18px;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+
+    /* Footer Dark Slate */
+    footer {
+      background-color: #263238;
+      color: #b0bec5;
+      height: 32px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-title">
+      <!-- Ikon Monokrom Minimalis -->
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7"></rect>
+        <rect x="14" y="3" width="7" height="7"></rect>
+        <rect x="14" y="14" width="7" height="7"></rect>
+        <rect x="3" y="14" width="7" height="7"></rect>
+      </svg>
+      <span>Portal Aplikasi</span>
+    </div>
+
+    <div class="header-actions">
+      <button id="installBtn" class="btn-action">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        Install App
+      </button>
+      <button class="btn-action" onclick="reloadApp()" title="Muat Ulang">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+        </svg>
+        Refresh
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <div id="loader">
+      <div class="spinner"></div>
+      <div class="loader-text">Memuat sistem...</div>
+    </div>
+
+    <iframe 
+      id="appFrame" 
+      src="https://script.google.com/macros/s/AKfycbxBVzSqijkrRRLxDRIWcrNR5rV5afSHu74qs9HBPuRwHhY1x78n7pqDn4jOZVbQRC7-9A/exec" 
+      allow="geolocation; microphone; camera"
+      onload="hideLoader()">
+    </iframe>
+  </main>
+
+  <!-- Notifikasi Install khusus pengguna iPhone/iPad -->
+  <div id="iosPrompt">
+    <div class="ios-prompt-header">
+      <span>Pasang Aplikasi di iOS</span>
+      <button class="close-ios" onclick="document.getElementById('iosPrompt').style.display='none'">&times;</button>
+    </div>
+    Ketuk ikon <strong>Bagikan (Share)</strong> di bilah bawah Safari, lalu pilih <strong>"Tambah ke Layar Utama" (Add to Home Screen)</strong>.
+  </div>
+
+  <footer>
+    <span>Web App Wrapper</span>
+    <span id="statusText">Online</span>
+  </footer>
+
+  <script>
+    const frame = document.getElementById('appFrame');
+    const loader = document.getElementById('loader');
+    const installBtn = document.getElementById('installBtn');
+
+    function hideLoader() {
+      loader.classList.add('hidden');
+    }
+
+    // Fallback hilangkan loader maksimal 6 detik jika iframe lambat merespons event onload
+    setTimeout(hideLoader, 6000);
+
+    function reloadApp() {
+      loader.classList.remove('hidden');
+      frame.src = frame.src;
+    }
+
+    // Registrasi Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .catch(err => console.error('SW gagal terdaftar:', err));
+      });
+    }
+
+    // Handler Install Prompt Android / Desktop Chrome
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = 'inline-flex';
+    });
+
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') {
+        installBtn.style.display = 'none';
+      }
+      deferredPrompt = null;
+    });
+
+    // Deteksi iOS Safari untuk menampilkan panduan instalasi
+    const isIos = /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
+    const isInStandaloneMode = ('standalone' in window.navigator) && (window.navigator.standalone);
+    if (isIos && !isInStandaloneMode) {
+      setTimeout(() => {
+        document.getElementById('iosPrompt').style.display = 'block';
+      }, 2500);
+    }
+
+    // Indikator status koneksi
+    window.addEventListener('online', () => document.getElementById('statusText').textContent = 'Online');
+    window.addEventListener('offline', () => document.getElementById('statusText').textContent = 'Offline');
+  </script>
+</body>
+</html>
