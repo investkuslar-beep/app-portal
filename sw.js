@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gas-pwa-wrapper-v1';
+const CACHE_NAME = 'undian-bp2-pwa-v1';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -32,7 +32,6 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  // Biarkan request ke script.google.com langsung menuju jaringan
   if (event.request.url.includes('script.google.com') || event.request.url.includes('script.googleusercontent.com')) {
     return;
   }
