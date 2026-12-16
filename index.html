@@ -139,7 +139,7 @@
       color: #cfd8dc;
     }
 
-    /* Pop-up Banner Install Mengambang (Seperti BEcare) */
+    /* Pop-up Banner Auto-Install Native */
     #installBanner {
       display: none;
       position: fixed;
@@ -150,23 +150,23 @@
       color: #ffffff;
       padding: 16px;
       border-radius: 12px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       z-index: 50;
-      animation: slideUp 0.35s ease-out;
+      animation: slideUp 0.3s ease-out;
     }
 
     @keyframes slideUp {
-      from { transform: translateY(30px); opacity: 0; }
+      from { transform: translateY(40px); opacity: 0; }
       to { transform: translateY(0); opacity: 1; }
     }
 
     .banner-top {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
+      align-items: center;
       gap: 10px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     .banner-info {
@@ -176,8 +176,8 @@
     }
 
     .banner-icon {
-      width: 40px;
-      height: 40px;
+      width: 42px;
+      height: 42px;
       border-radius: 8px;
       background-color: rgba(255, 255, 255, 0.12);
       display: flex;
@@ -196,17 +196,16 @@
       font-size: 12px;
       color: #cfd8dc;
       margin-top: 2px;
-      line-height: 1.4;
     }
 
     .close-banner {
       background: none;
       border: none;
       color: #b0bec5;
-      font-size: 20px;
+      font-size: 22px;
       line-height: 1;
       cursor: pointer;
-      padding: 2px 6px;
+      padding: 0 4px;
     }
 
     .btn-install-now {
@@ -220,17 +219,6 @@
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
-      text-align: center;
-    }
-
-    .manual-guide {
-      display: none;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(255, 255, 255, 0.15);
-      font-size: 12px;
-      color: #eceff1;
-      line-height: 1.5;
     }
 
     /* Footer Dark Slate */
@@ -283,7 +271,7 @@
     </iframe>
   </main>
 
-  <!-- Pop-up Install Aplikasi -->
+  <!-- Pop-up Auto-Install Native Android -->
   <div id="installBanner">
     <div class="banner-top">
       <div class="banner-info">
@@ -294,18 +282,16 @@
           </svg>
         </div>
         <div>
-          <div class="banner-title">Install Aplikasi Undian BP2</div>
-          <div class="banner-desc" id="bannerSubtitle">Pasang di layar utama HP agar akses lebih cepat tanpa buka browser.</div>
+          <div class="banner-title">Install Undian BP2</div>
+          <div class="banner-desc" id="bannerDesc">Pasang aplikasi ke layar utama HP Android Anda.</div>
         </div>
       </div>
-      <button class="close-banner" onclick="closeInstallBanner()">&times;</button>
+      <button class="close-banner" onclick="document.getElementById('installBanner').style.display='none'">&times;</button>
     </div>
 
-    <button id="installTriggerBtn" class="btn-install-now" onclick="triggerInstall()">
-      Install Aplikasi Sekarang
+    <button id="installBtn" class="btn-install-now">
+      Install Sekarang
     </button>
-
-    <div id="manualGuide" class="manual-guide"></div>
   </div>
 
   <footer>
@@ -317,8 +303,8 @@
     const frame = document.getElementById('appFrame');
     const loader = document.getElementById('loader');
     const installBanner = document.getElementById('installBanner');
-    const installTriggerBtn = document.getElementById('installTriggerBtn');
-    const manualGuide = document.getElementById('manualGuide');
+    const installBtn = document.getElementById('installBtn');
+    const bannerDesc = document.getElementById('bannerDesc');
 
     function hideLoader() {
       loader.classList.add('hidden');
@@ -330,63 +316,50 @@
       frame.src = frame.src;
     }
 
-    function closeInstallBanner() {
-      installBanner.style.display = 'none';
-    }
-
-    // Registrasi Service Worker
+    // 1. Registrasi Service Worker
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js');
       });
     }
 
-    // Cek apakah sudah berjalan sebagai aplikasi terinstall (Standalone)
-    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-    const isIos = /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
-
+    // 2. Tangkap Sinyal Instalasi Native Android Chrome
     let deferredPrompt = null;
 
-    // Tangkap event install asli dari Android Chrome
     window.addEventListener('beforeinstallprompt', (e) => {
+      // Cegah mini-infobar bawaan Chrome dan tampilkan Pop-up kustom kita
       e.preventDefault();
       deferredPrompt = e;
-      if (!isStandalone) {
-        installBanner.style.display = 'block';
-      }
+      installBanner.style.display = 'block';
     });
 
-    // Tetap munculkan banner setelah 2.5 detik meskipun browser belum memicu event otomatis (misal dibuka dari WA/iOS)
-    if (!isStandalone) {
-      setTimeout(() => {
-        installBanner.style.display = 'block';
-        if (isIos) {
-          installTriggerBtn.style.display = 'none';
-          manualGuide.style.display = 'block';
-          manualGuide.innerHTML = '<strong>Cara Install di iPhone/iPad:</strong><br>1. Ketuk ikon <strong>Bagikan (Share)</strong> di bagian bawah Safari.<br>2. Pilih <strong>"Tambah ke Layar Utama" (Add to Home Screen)</strong>.';
-        }
-      }, 2500);
-    }
-
-    async function triggerInstall() {
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        const { outcome } = await deferredPrompt.userChoice;
-        if (outcome === 'accepted') {
-          installBanner.style.display = 'none';
-        }
-        deferredPrompt = null;
-      } else {
-        // Jika dibuka lewat in-app browser WhatsApp atau cache Chrome belum siap
-        manualGuide.style.display = 'block';
-        manualGuide.innerHTML = '<strong>Jika tombol otomatis belum merespons:</strong><br>1. Pastikan halaman dibuka di <strong>Google Chrome</strong> (jika dari WhatsApp, ketuk titik tiga <strong>⋮</strong> lalu pilih <em>Buka di Chrome</em>).<br>2. Di Chrome, ketuk menu titik tiga <strong>⋮</strong> di pojok kanan atas &rarr; pilih <strong>Tambahkan ke layar utama / Install app</strong>.';
+    // 3. Klik Tombol -> Langsung Muncul Dialog Install Android (Bikin Ikon Otomatis)
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') {
+        installBanner.style.display = 'none';
       }
-    }
+      deferredPrompt = null;
+    });
 
+    // Sembunyikan pop-up setelah aplikasi berhasil terinstal
     window.addEventListener('appinstalled', () => {
       installBanner.style.display = 'none';
       deferredPrompt = null;
     });
+
+    // 4. Khusus iPhone/iPad Safari (karena iOS tidak mendukung auto-install)
+    const isIos = /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (isIos && !isStandalone) {
+      setTimeout(() => {
+        installBtn.style.display = 'none';
+        bannerDesc.innerHTML = 'Ketuk ikon <strong>Bagikan (Share)</strong> di bawah Safari &rarr; pilih <strong>Tambah ke Layar Utama</strong>.';
+        installBanner.style.display = 'block';
+      }, 2500);
+    }
 
     window.addEventListener('online', () => document.getElementById('statusText').textContent = 'Online');
     window.addEventListener('offline', () => document.getElementById('statusText').textContent = 'Offline');
