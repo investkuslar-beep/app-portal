@@ -6,7 +6,7 @@
   <title>Undian Tempat Pertemuan Warga BP2</title>
 
   <!-- PWA Manifest & Theme -->
-  <link rel="manifest" href="manifest.json">
+  <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#263238">
   <meta name="mobile-web-app-capable" content="yes">
 
@@ -14,7 +14,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Undian BP2">
-  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
 
   <style>
     * {
@@ -62,13 +62,6 @@
       flex-shrink: 0;
     }
 
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
     .btn-action {
       font-family: Cambria, Georgia, serif;
       background-color: rgba(255, 255, 255, 0.12);
@@ -81,20 +74,7 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      transition: background 0.2s;
       white-space: nowrap;
-    }
-
-    .btn-action:hover {
-      background-color: rgba(255, 255, 255, 0.22);
-    }
-
-    #installBtn {
-      display: none;
-      background-color: #ffffff;
-      color: #263238;
-      font-weight: bold;
-      border: none;
     }
 
     /* Container Utama & Iframe */
@@ -151,49 +131,106 @@
     .loader-title {
       font-size: 15px;
       font-weight: 600;
-      color: #ffffff;
       margin-bottom: 4px;
     }
 
     .loader-text {
       font-size: 13px;
       color: #cfd8dc;
-      letter-spacing: 0.3px;
     }
 
-    /* Banner Panduan iOS */
-    #iosPrompt {
+    /* Pop-up Banner Install Mengambang (Seperti BEcare) */
+    #installBanner {
       display: none;
       position: fixed;
-      bottom: 44px;
+      bottom: 42px;
       left: 12px;
       right: 12px;
       background-color: #263238;
       color: #ffffff;
-      padding: 14px 16px;
-      border-radius: 10px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      z-index: 30;
-      font-size: 13px;
-      line-height: 1.5;
+      padding: 16px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      z-index: 50;
+      animation: slideUp 0.35s ease-out;
     }
 
-    .ios-prompt-header {
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .banner-top {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      margin-bottom: 4px;
-      font-weight: 600;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
     }
 
-    .close-ios {
+    .banner-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .banner-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background-color: rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .banner-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .banner-desc {
+      font-size: 12px;
+      color: #cfd8dc;
+      margin-top: 2px;
+      line-height: 1.4;
+    }
+
+    .close-banner {
       background: none;
       border: none;
       color: #b0bec5;
-      font-size: 18px;
+      font-size: 20px;
+      line-height: 1;
       cursor: pointer;
-      padding: 0 4px;
+      padding: 2px 6px;
+    }
+
+    .btn-install-now {
+      font-family: Cambria, Georgia, serif;
+      width: 100%;
+      background-color: #ffffff;
+      color: #263238;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .manual-guide {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
+      font-size: 12px;
+      color: #eceff1;
+      line-height: 1.5;
     }
 
     /* Footer Dark Slate */
@@ -215,7 +252,6 @@
 
   <header>
     <div class="header-title">
-      <!-- Ikon Monokrom Minimalis -->
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
         <polyline points="9 22 9 12 15 12 15 22"></polyline>
@@ -223,23 +259,13 @@
       <span>Undian Tempat Pertemuan Warga BP2</span>
     </div>
 
-    <div class="header-actions">
-      <button id="installBtn" class="btn-action">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-          <polyline points="7 10 12 15 17 10"></polyline>
-          <line x1="12" y1="15" x2="12" y2="3"></line>
-        </svg>
-        Install
-      </button>
-      <button class="btn-action" onclick="reloadApp()" title="Muat Ulang">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <polyline points="23 4 23 10 17 10"></polyline>
-          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
-        </svg>
-        Refresh
-      </button>
-    </div>
+    <button class="btn-action" onclick="reloadApp()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="23 4 23 10 17 10"></polyline>
+        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+      </svg>
+      Refresh
+    </button>
   </header>
 
   <main>
@@ -257,13 +283,29 @@
     </iframe>
   </main>
 
-  <!-- Notifikasi Install khusus pengguna iPhone/iPad -->
-  <div id="iosPrompt">
-    <div class="ios-prompt-header">
-      <span>Pasang Aplikasi Undian BP2</span>
-      <button class="close-ios" onclick="document.getElementById('iosPrompt').style.display='none'">&times;</button>
+  <!-- Pop-up Install Aplikasi -->
+  <div id="installBanner">
+    <div class="banner-top">
+      <div class="banner-info">
+        <div class="banner-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+        </div>
+        <div>
+          <div class="banner-title">Install Aplikasi Undian BP2</div>
+          <div class="banner-desc" id="bannerSubtitle">Pasang di layar utama HP agar akses lebih cepat tanpa buka browser.</div>
+        </div>
+      </div>
+      <button class="close-banner" onclick="closeInstallBanner()">&times;</button>
     </div>
-    Ketuk ikon <strong>Bagikan (Share)</strong> di bilah bawah Safari, lalu pilih <strong>"Tambah ke Layar Utama" (Add to Home Screen)</strong>.
+
+    <button id="installTriggerBtn" class="btn-install-now" onclick="triggerInstall()">
+      Install Aplikasi Sekarang
+    </button>
+
+    <div id="manualGuide" class="manual-guide"></div>
   </div>
 
   <footer>
@@ -274,12 +316,13 @@
   <script>
     const frame = document.getElementById('appFrame');
     const loader = document.getElementById('loader');
-    const installBtn = document.getElementById('installBtn');
+    const installBanner = document.getElementById('installBanner');
+    const installTriggerBtn = document.getElementById('installTriggerBtn');
+    const manualGuide = document.getElementById('manualGuide');
 
     function hideLoader() {
       loader.classList.add('hidden');
     }
-
     setTimeout(hideLoader, 6000);
 
     function reloadApp() {
@@ -287,42 +330,64 @@
       frame.src = frame.src;
     }
 
+    function closeInstallBanner() {
+      installBanner.style.display = 'none';
+    }
+
     // Registrasi Service Worker
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js')
-          .catch(err => console.error('SW gagal terdaftar:', err));
+        navigator.serviceWorker.register('./sw.js');
       });
     }
 
-    // Handler Install Prompt Android / Desktop Chrome
-    let deferredPrompt;
+    // Cek apakah sudah berjalan sebagai aplikasi terinstall (Standalone)
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const isIos = /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
+
+    let deferredPrompt = null;
+
+    // Tangkap event install asli dari Android Chrome
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
-      installBtn.style.display = 'inline-flex';
-    });
-
-    installBtn.addEventListener('click', async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
-      if (outcome === 'accepted') {
-        installBtn.style.display = 'none';
+      if (!isStandalone) {
+        installBanner.style.display = 'block';
       }
-      deferredPrompt = null;
     });
 
-    // Deteksi iOS Safari
-    const isIos = /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
-    const isInStandaloneMode = ('standalone' in window.navigator) && (window.navigator.standalone);
-    if (isIos && !isInStandaloneMode) {
+    // Tetap munculkan banner setelah 2.5 detik meskipun browser belum memicu event otomatis (misal dibuka dari WA/iOS)
+    if (!isStandalone) {
       setTimeout(() => {
-        document.getElementById('iosPrompt').style.display = 'block';
+        installBanner.style.display = 'block';
+        if (isIos) {
+          installTriggerBtn.style.display = 'none';
+          manualGuide.style.display = 'block';
+          manualGuide.innerHTML = '<strong>Cara Install di iPhone/iPad:</strong><br>1. Ketuk ikon <strong>Bagikan (Share)</strong> di bagian bawah Safari.<br>2. Pilih <strong>"Tambah ke Layar Utama" (Add to Home Screen)</strong>.';
+        }
       }, 2500);
     }
 
-    // Indikator status koneksi
+    async function triggerInstall() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          installBanner.style.display = 'none';
+        }
+        deferredPrompt = null;
+      } else {
+        // Jika dibuka lewat in-app browser WhatsApp atau cache Chrome belum siap
+        manualGuide.style.display = 'block';
+        manualGuide.innerHTML = '<strong>Jika tombol otomatis belum merespons:</strong><br>1. Pastikan halaman dibuka di <strong>Google Chrome</strong> (jika dari WhatsApp, ketuk titik tiga <strong>⋮</strong> lalu pilih <em>Buka di Chrome</em>).<br>2. Di Chrome, ketuk menu titik tiga <strong>⋮</strong> di pojok kanan atas &rarr; pilih <strong>Tambahkan ke layar utama / Install app</strong>.';
+      }
+    }
+
+    window.addEventListener('appinstalled', () => {
+      installBanner.style.display = 'none';
+      deferredPrompt = null;
+    });
+
     window.addEventListener('online', () => document.getElementById('statusText').textContent = 'Online');
     window.addEventListener('offline', () => document.getElementById('statusText').textContent = 'Offline');
   </script>
